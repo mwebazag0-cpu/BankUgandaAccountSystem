@@ -16,12 +16,12 @@ public class AccountOpeningForm extends JFrame {
     // === FORM FIELDS ===
     private JTextField firstNameField, lastNameField, ninField, emailField, confirmEmailField;
     private JTextField phoneField, pinField, confirmPinField, openingDepositField;
-    private JTextField secondNinField; // For Joint accounts
+    private JTextField secondNinField;
     private JComboBox<String> dayCombo, monthCombo, yearCombo;
     private JComboBox<String> accountTypeCombo, branchCombo;
     private JTextArea summaryArea;
     
-    // === ERROR LABELS (inline validation) ===
+    // === ERROR LABELS ===
     private JLabel firstNameError, lastNameError, ninError, emailError, confirmEmailError;
     private JLabel phoneError, pinError, confirmPinError, depositError, dobError;
     private JLabel secondNinError, accountTypeError, branchError;
@@ -43,17 +43,14 @@ public class AccountOpeningForm extends JFrame {
         setResizable(true);
         setMinimumSize(new Dimension(850, 700));
         
-        // Main split pane: form on top, summary on bottom
         JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
         splitPane.setDividerLocation(580);
         splitPane.setResizeWeight(0.7);
         
-        // Form panel (scrollable)
         JScrollPane formScroll = new JScrollPane(createFormPanel());
         formScroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         formScroll.getVerticalScrollBar().setUnitIncrement(16);
         
-        // Summary panel
         JPanel summaryPanel = createSummaryPanel();
         
         splitPane.setTopComponent(formScroll);
@@ -61,25 +58,18 @@ public class AccountOpeningForm extends JFrame {
         
         add(splitPane);
         
-        // Setup dynamic DOB listener
         setupDobListeners();
-        
-        // Setup account type listener for Joint/second NIN
         setupAccountTypeListener();
         
         setVisible(true);
     }
     
-    // ============================================================
-    // MAIN FORM PANEL
-    // ============================================================
     private JPanel createFormPanel() {
         JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
         mainPanel.setBorder(new EmptyBorder(15, 20, 15, 20));
         mainPanel.setBackground(Color.WHITE);
         
-        // Bank Header
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBackground(BANK_BLUE);
         headerPanel.setBorder(new EmptyBorder(15, 20, 15, 20));
@@ -98,35 +88,26 @@ public class AccountOpeningForm extends JFrame {
         mainPanel.add(headerPanel);
         mainPanel.add(Box.createVerticalStrut(15));
         
-        // === SECTION 1: PERSONAL DETAILS ===
         mainPanel.add(createSection("PERSONAL DETAILS", createPersonalPanel()));
         mainPanel.add(Box.createVerticalStrut(10));
         
-        // === SECTION 2: CONTACT & SECURITY ===
         mainPanel.add(createSection("CONTACT & SECURITY", createContactSecurityPanel()));
         mainPanel.add(Box.createVerticalStrut(10));
         
-        // === SECTION 3: DATE OF BIRTH ===
         mainPanel.add(createSection("DATE OF BIRTH", createDobPanel()));
         mainPanel.add(Box.createVerticalStrut(10));
         
-        // === SECTION 4: ACCOUNT DETAILS ===
         mainPanel.add(createSection("ACCOUNT DETAILS", createAccountDetailsPanel()));
         mainPanel.add(Box.createVerticalStrut(10));
         
-        // === SECTION 5: JOINT ACCOUNT (SECOND NIN) ===
         mainPanel.add(createSection("JOINT ACCOUNT - SECOND APPLICANT NIN", createJointPanel()));
         mainPanel.add(Box.createVerticalStrut(15));
         
-        // === BUTTONS ===
         mainPanel.add(createButtonPanel());
         
         return mainPanel;
     }
     
-    // ============================================================
-    // SUMMARY PANEL
-    // ============================================================
     private JPanel createSummaryPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createTitledBorder(
@@ -155,9 +136,6 @@ public class AccountOpeningForm extends JFrame {
         return panel;
     }
     
-    // ============================================================
-    // SECTION HELPERS
-    // ============================================================
     private JPanel createSection(String title, JPanel content) {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createTitledBorder(
@@ -199,9 +177,6 @@ public class AccountOpeningForm extends JFrame {
         return row;
     }
     
-    // ============================================================
-    // PERSONAL DETAILS PANEL
-    // ============================================================
     private JPanel createPersonalPanel() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -223,9 +198,6 @@ public class AccountOpeningForm extends JFrame {
         return panel;
     }
     
-    // ============================================================
-    // CONTACT & SECURITY PANEL
-    // ============================================================
     private JPanel createContactSecurityPanel() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -252,9 +224,6 @@ public class AccountOpeningForm extends JFrame {
         return panel;
     }
     
-    // ============================================================
-    // DATE OF BIRTH PANEL
-    // ============================================================
     private JPanel createDobPanel() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -263,7 +232,6 @@ public class AccountOpeningForm extends JFrame {
         JPanel dobRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
         dobRow.setBackground(Color.WHITE);
         
-        // Populate years (1920-2010 to allow ages 16-106)
         String[] years = new String[92];
         years[0] = "Year";
         for (int i = 1; i <= 91; i++) years[i] = String.valueOf(2026 - 16 - i + 1);
@@ -272,6 +240,7 @@ public class AccountOpeningForm extends JFrame {
                           "July", "August", "September", "October", "November", "December"};
         
         dayCombo = new JComboBox<>(new String[]{"Day"});
+        dayCombo.setEnabled(false);
         monthCombo = new JComboBox<>(months);
         yearCombo = new JComboBox<>(years);
         
@@ -294,9 +263,6 @@ public class AccountOpeningForm extends JFrame {
         return panel;
     }
     
-    // ============================================================
-    // ACCOUNT DETAILS PANEL
-    // ============================================================
     private JPanel createAccountDetailsPanel() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -306,13 +272,12 @@ public class AccountOpeningForm extends JFrame {
                                                           "Fixed Deposit", "Student", "Joint"});
         branchCombo = new JComboBox<>(new String[]{"Select Branch", "Kampala", "Gulu", "Mbarara", "Jinja", "Mbale"});
         openingDepositField = createTextField();
-        openingDepositField.setDocument(new JTextFieldLimit(12)); // Limit deposit field
+        openingDepositField.setDocument(new JTextFieldLimit(12));
         
         accountTypeError = new JLabel();
         branchError = new JLabel();
         depositError = new JLabel();
         
-        // Minimum deposit info label
         JLabel minDepositLabel = new JLabel("  Minimum: Savings=50,000 | Current=200,000 | Fixed=1,000,000 | Student=10,000 | Joint=100,000");
         minDepositLabel.setFont(new Font("Arial", Font.ITALIC, 10));
         minDepositLabel.setForeground(Color.GRAY);
@@ -325,9 +290,6 @@ public class AccountOpeningForm extends JFrame {
         return panel;
     }
     
-    // ============================================================
-    // JOINT ACCOUNT PANEL
-    // ============================================================
     private JPanel createJointPanel() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -335,7 +297,7 @@ public class AccountOpeningForm extends JFrame {
         
         secondNinField = createTextField();
         secondNinField.setDocument(new JTextFieldLimit(14));
-        secondNinField.setEnabled(false); // Only enabled when Joint is selected
+        secondNinField.setEnabled(false);
         
         secondNinError = new JLabel();
         
@@ -349,9 +311,6 @@ public class AccountOpeningForm extends JFrame {
         return panel;
     }
     
-    // ============================================================
-    // BUTTON PANEL
-    // ============================================================
     private JPanel createButtonPanel() {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
         panel.setBackground(Color.WHITE);
@@ -374,7 +333,6 @@ public class AccountOpeningForm extends JFrame {
         submitButton.addActionListener(e -> handleSubmit());
         resetButton.addActionListener(e -> handleReset());
         
-        // Enter key triggers submit
         getRootPane().setDefaultButton(submitButton);
         
         panel.add(submitButton);
@@ -384,7 +342,7 @@ public class AccountOpeningForm extends JFrame {
     }
     
     // ============================================================
-    // DYNAMIC DOB LISTENERS
+    // DYNAMIC DOB LISTENERS (FIXED)
     // ============================================================
     private void setupDobListeners() {
         ActionListener dobListener = e -> updateDays();
@@ -393,30 +351,33 @@ public class AccountOpeningForm extends JFrame {
     }
     
     private void updateDays() {
-        int monthIndex = monthCombo.getSelectedIndex(); // 0="Month", 1=Jan, ..., 12=Dec
+        int monthIndex = monthCombo.getSelectedIndex();
         String yearStr = (String) yearCombo.getSelectedItem();
         
         if (monthIndex == 0 || yearStr == null || yearStr.equals("Year")) {
             dayCombo.setModel(new DefaultComboBoxModel<>(new String[]{"Day"}));
+            dayCombo.setEnabled(false);
             return;
         }
+        
+        String currentDay = (String) dayCombo.getSelectedItem();
         
         int year = Integer.parseInt(yearStr);
         int daysInMonth;
         
         switch (monthIndex) {
-            case 1: daysInMonth = 31; break;  // Jan
-            case 2: daysInMonth = isLeapYear(year) ? 29 : 28; break; // Feb
-            case 3: daysInMonth = 31; break;  // Mar
-            case 4: daysInMonth = 30; break;  // Apr
-            case 5: daysInMonth = 31; break;  // May
-            case 6: daysInMonth = 30; break;  // Jun
-            case 7: daysInMonth = 31; break;  // Jul
-            case 8: daysInMonth = 31; break;  // Aug
-            case 9: daysInMonth = 30; break;  // Sep
-            case 10: daysInMonth = 31; break; // Oct
-            case 11: daysInMonth = 30; break; // Nov
-            case 12: daysInMonth = 31; break; // Dec
+            case 1: daysInMonth = 31; break;
+            case 2: daysInMonth = isLeapYear(year) ? 29 : 28; break;
+            case 3: daysInMonth = 31; break;
+            case 4: daysInMonth = 30; break;
+            case 5: daysInMonth = 31; break;
+            case 6: daysInMonth = 30; break;
+            case 7: daysInMonth = 31; break;
+            case 8: daysInMonth = 31; break;
+            case 9: daysInMonth = 30; break;
+            case 10: daysInMonth = 31; break;
+            case 11: daysInMonth = 30; break;
+            case 12: daysInMonth = 31; break;
             default: daysInMonth = 31;
         }
         
@@ -427,15 +388,22 @@ public class AccountOpeningForm extends JFrame {
         }
         
         dayCombo.setModel(new DefaultComboBoxModel<>(days));
+        dayCombo.setEnabled(true);
+        
+        if (currentDay != null && !currentDay.equals("Day")) {
+            for (int i = 1; i <= daysInMonth; i++) {
+                if (days[i].equals(currentDay)) {
+                    dayCombo.setSelectedIndex(i);
+                    break;
+                }
+            }
+        }
     }
     
     private boolean isLeapYear(int year) {
         return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
     }
     
-    // ============================================================
-    // ACCOUNT TYPE LISTENER (enable/disable second NIN)
-    // ============================================================
     private void setupAccountTypeListener() {
         accountTypeCombo.addActionListener(e -> {
             String selected = (String) accountTypeCombo.getSelectedItem();
@@ -447,9 +415,6 @@ public class AccountOpeningForm extends JFrame {
         });
     }
     
-    // ============================================================
-    // HELPER METHODS
-    // ============================================================
     private JTextField createTextField() {
         JTextField field = new JTextField(20);
         field.setFont(new Font("Arial", Font.PLAIN, 13));
@@ -479,7 +444,6 @@ public class AccountOpeningForm extends JFrame {
         clearAllErrors();
         StringBuilder errors = new StringBuilder();
         
-        // Gather all values
         String firstName = firstNameField.getText().trim();
         String lastName = lastNameField.getText().trim();
         String nin = ninField.getText().trim();
@@ -496,8 +460,6 @@ public class AccountOpeningForm extends JFrame {
         int dayIdx = dayCombo.getSelectedIndex();
         int monthIdx = monthCombo.getSelectedIndex();
         String yearStr = (String) yearCombo.getSelectedItem();
-        
-        // === VALIDATE EACH FIELD ===
         
         // First Name
         if (firstName.isEmpty()) {
@@ -584,7 +546,7 @@ public class AccountOpeningForm extends JFrame {
             dobValid = false;
         } else {
             int day = Integer.parseInt((String) dayCombo.getSelectedItem());
-            int month = monthIdx; // 1-12
+            int month = monthIdx;
             int year = Integer.parseInt(yearStr);
             age = AgeCalculator.calculateAge(year, month, day);
             if (age < 18 || age > 75) {
@@ -656,7 +618,6 @@ public class AccountOpeningForm extends JFrame {
             }
         }
         
-        // === IF ERRORS EXIST, SHOW THEM ===
         if (errors.length() > 0) {
             JOptionPane.showMessageDialog(this, 
                 "Please fix the following errors:\n\n" + errors.toString(),
@@ -665,7 +626,7 @@ public class AccountOpeningForm extends JFrame {
             return;
         }
         
-        // === ALL VALID - GENERATE ACCOUNT & DISPLAY ===
+        // Generate account
         String branchCode = BranchCodes.getCode(branch);
         String accountNumber = AccountNumberGenerator.generate(branchCode);
         
@@ -693,12 +654,31 @@ public class AccountOpeningForm extends JFrame {
         summaryArea.setText(summary);
         summaryArea.setForeground(SUCCESS_GREEN);
         
-        // TODO: Database append will go here
+        // Save to database
+        boolean saved = false;
+        try {
+            saved = database.AccountManager.saveAccount(
+                accountNumber, firstName, lastName, nin, email, phone, pin,
+                dobFormatted, accountType, branch, deposit,
+                secondNin.isEmpty() ? null : secondNin
+            );
+        } catch (Exception ex) {
+            System.err.println("Database error: " + ex.getMessage());
+        }
         
-        JOptionPane.showMessageDialog(this,
-            "Account Created Successfully!\n\nAccount Number: " + accountNumber,
-            "Success",
-            JOptionPane.INFORMATION_MESSAGE);
+        String message = "Account Created Successfully!\n\n" +
+                        "Account Number: " + accountNumber + "\n" +
+                        "Customer: " + lastName + " " + firstName + "\n" +
+                        "Account Type: " + accountType + "\n" +
+                        "Branch: " + branch;
+        
+        if (saved) {
+            message += "\n\nRecord saved to database.";
+        } else {
+            message += "\n\nWARNING: Could not save to database.\nCheck that XAMPP MySQL is running.";
+        }
+        
+        JOptionPane.showMessageDialog(this, message, "Success", JOptionPane.INFORMATION_MESSAGE);
     }
     
     private Account createAccountInstance(String accountType) {
@@ -712,9 +692,6 @@ public class AccountOpeningForm extends JFrame {
         }
     }
     
-    // ============================================================
-    // RESET
-    // ============================================================
     private void handleReset() {
         firstNameField.setText("");
         lastNameField.setText("");
@@ -755,9 +732,6 @@ public class AccountOpeningForm extends JFrame {
         branchError.setText("");
     }
     
-    // ============================================================
-    // JTextFieldLimit (for NIN length restriction)
-    // ============================================================
     class JTextFieldLimit extends javax.swing.text.PlainDocument {
         private int limit;
         JTextFieldLimit(int limit) {
@@ -768,7 +742,7 @@ public class AccountOpeningForm extends JFrame {
                 throws javax.swing.text.BadLocationException {
             if (str == null) return;
             if ((getLength() + str.length()) <= limit) {
-                super.insertString(offset, str.toUpperCase(), attr); // Force uppercase for NIN
+                super.insertString(offset, str.toUpperCase(), attr);
             }
         }
     }
